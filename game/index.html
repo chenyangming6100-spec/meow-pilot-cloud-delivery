@@ -13,20 +13,20 @@
 
   /* ---- HUD ---- */
   #hud { position: absolute; inset: 0; pointer-events: none; color: #fff; }
-  #hud-top { position: absolute; top: 0; left: 0; right: 0; display: flex; gap: 14px; align-items: center;
-    padding: 12px 18px; background: linear-gradient(rgba(15,25,45,0.72), rgba(15,25,45,0)); }
+  #hud-top { position: absolute; top: 0; left: 0; right: 0; display: flex; gap: 10px; align-items: center;
+    padding: 12px 124px 12px 18px; background: linear-gradient(rgba(15,25,45,0.72), rgba(15,25,45,0)); }
   .pill { background: rgba(15,25,45,0.72); border: 2px solid rgba(255,215,110,0.85); border-radius: 20px;
-    padding: 6px 14px; font-size: 17px; font-weight: 700; white-space: nowrap; }
+    padding: 8px 12px; font-size: 19px; font-weight: 700; white-space: nowrap; }
   .pill.score { color: #ffd76e; }
   .bar-wrap { display: flex; align-items: center; gap: 8px; background: rgba(15,25,45,0.72);
-    border-radius: 20px; padding: 6px 12px; font-size: 15px; font-weight: 700; }
+    border-radius: 20px; padding: 8px 10px; font-size: 16px; font-weight: 700; }
   .bar { width: 130px; height: 12px; background: #22334d; border-radius: 6px; overflow: hidden; }
   .bar > div { height: 100%; border-radius: 6px; transition: width 0.15s linear; }
   #hud-fuel-fill { background: #27ae60; }
   #hud-dmg-fill { background: #e74c3c; width: 0; }
   #hud-left { position: absolute; top: 74px; left: 18px; display: flex; flex-direction: column; gap: 8px; }
-  .readout { background: rgba(15,25,45,0.72); border-radius: 12px; padding: 8px 14px; font-size: 15px; }
-  .readout b { font-size: 22px; color: #ffd76e; margin-left: 6px; }
+  .readout { background: rgba(15,25,45,0.72); border-radius: 12px; padding: 9px 15px; font-size: 17px; }
+  .readout b { font-size: 26px; color: #ffd76e; margin-left: 6px; }
   #hud-warn { position: absolute; top: 74px; left: 50%; transform: translateX(-50%);
     background: rgba(231,76,60,0.92); border-radius: 12px; padding: 8px 18px;
     font-size: 18px; font-weight: 700; }
@@ -38,33 +38,38 @@
   /* ---- 遮罩 ---- */
   .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
     justify-content: center; text-align: center; color: #fff; }
-  #overlay-title { background: linear-gradient(rgba(20,40,70,0.25), rgba(20,40,70,0.55)); }
-  .big-title { font-size: 92px; font-weight: 900; letter-spacing: 4px; color: #fff;
-    text-shadow: 0 4px 0 #f5a623, 0 8px 24px rgba(0,0,0,0.45); }
-  .sub-title { font-size: 30px; font-weight: 700; color: #ffe9a8; margin-top: 6px;
+  #overlay-title { background: linear-gradient(rgba(20,40,70,0.12), rgba(20,40,70,0.42)); }
+  .big-title { font-size: 100px; font-weight: 900; letter-spacing: 4px; color: #fff;
+    text-shadow: 0 4px 0 #f5a623, 0 8px 24px rgba(0,0,0,0.45), 0 0 44px rgba(255,215,110,0.55); }
+  .sub-title { font-size: 32px; font-weight: 700; color: #ffe9a8; margin-top: 8px;
     text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
-  .tagline { font-size: 19px; margin-top: 18px; background: rgba(15,25,45,0.72);
+  .tagline { font-size: 20px; margin-top: 20px; background: rgba(15,25,45,0.72);
     border-radius: 12px; padding: 10px 18px; line-height: 1.7; }
   .tagline b { color: #ffd76e; }
+  .title-chips { margin-top: 20px; display: flex; gap: 14px; }
+  .title-chips span { background: linear-gradient(#ffe27a, #f5b301); color: #5a2d00;
+    font-size: 20px; font-weight: 800; border-radius: 999px; padding: 10px 22px;
+    box-shadow: 0 4px 0 #c98a00, 0 6px 16px rgba(0,0,0,0.3); }
   button { pointer-events: auto; cursor: pointer; border: none; border-radius: 999px;
     font-family: inherit; font-weight: 800; }
-  .btn-big { margin-top: 26px; font-size: 26px; padding: 16px 58px; color: #5a2d00;
+  .btn-big { margin-top: 26px; font-size: 30px; padding: 18px 66px; color: #5a2d00;
     background: linear-gradient(#ffe27a, #f5b301); box-shadow: 0 6px 0 #c98a00, 0 10px 24px rgba(0,0,0,0.35); }
   .btn-big:active { transform: translateY(4px); box-shadow: 0 2px 0 #c98a00; }
-  .controls { margin-top: 22px; font-size: 15px; color: rgba(255,255,255,0.92);
+  .controls { margin-top: 22px; font-size: 16px; color: rgba(255,255,255,0.92);
     background: rgba(15,25,45,0.6); border-radius: 10px; padding: 8px 14px; line-height: 1.8; }
   #btn-mute { position: absolute; top: 14px; right: 16px; z-index: 5; font-size: 14px; padding: 8px 14px;
     background: rgba(15,25,45,0.72); color: #fff; }
 
-  .card { background: rgba(15,25,45,0.88); border: 3px solid #ffd76e; border-radius: 24px;
-    padding: 34px 52px; box-shadow: 0 16px 48px rgba(0,0,0,0.5); }
-  .card h1 { font-size: 56px; color: #ffd76e; }
+  .card { background: rgba(15,25,45,0.9); border: 4px solid #ffd76e; border-radius: 28px;
+    padding: 42px 72px; box-shadow: 0 0 0 6px rgba(255,215,110,0.22), 0 16px 48px rgba(0,0,0,0.5); }
+  .card h1 { font-size: 64px; color: #ffd76e; }
   .card h1.bad { color: #ff8a70; }
-  .card .medal { font-size: 26px; margin-top: 8px; color: #fff; }
-  .card .big-score { font-size: 64px; font-weight: 900; color: #fff; margin-top: 10px; }
-  .card .detail { font-size: 19px; margin-top: 10px; color: #dfe9f5; line-height: 1.7; }
+  .card .medal { font-size: 30px; margin-top: 10px; color: #fff; }
+  .card .big-score { font-size: 84px; font-weight: 900; color: #fff; margin-top: 12px; }
+  .card .detail { font-size: 21px; margin-top: 14px; color: #5a2d00; line-height: 1.7;
+    background: linear-gradient(#ffe27a, #f5b301); border-radius: 999px; padding: 10px 26px; font-weight: 700; }
   .card .reason { font-size: 21px; margin-top: 12px; color: #ffd9a8; }
-  .cats { font-size: 44px; letter-spacing: 10px; margin-top: 14px; }
+  .cats { font-size: 58px; letter-spacing: 12px; margin-top: 16px; }
   #autotest-result { position: absolute; left: -9999px; top: 0; }
 </style>
 </head>
@@ -97,6 +102,7 @@
     <div class="sub-title">云 端 快 递 · 三 关 送 货 之 旅</div>
     <div class="tagline">橘猫飞行员开着小飞机出发啦！<b>穿金环</b> → <b>空投包裹</b> → <b>跑道降落</b><br>
       省着点油，别飞太快，轻轻落下才算赢。</div>
+    <div class="title-chips"><span>✈️ 穿金环</span><span>📦 空投包裹</span><span>🛬 跑道降落</span></div>
     <button class="btn-big" id="btn-start">▶ 开始飞行</button>
     <div class="controls">↑ / W 油门加大　↓ / S 油门减小　← → / A D 爬升 / 俯冲　空格 投包裹 / 确认<br>
       鼠标也可以拖动底部油门条 · 失速会掉高度 · 超速会掉损伤 · 没油只能滑翔</div>
