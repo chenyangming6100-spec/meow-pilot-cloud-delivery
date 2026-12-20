@@ -26,7 +26,7 @@ export function drawGame(ctx, game, time) {
   drawPackages(ctx, game, time);
   drawParticles(ctx, game);
   if (game.state !== 'title') drawPlane(ctx, game, time);
-  else drawPlane(ctx, game, time, 1020, 196 + Math.sin(time * 1.2) * 8, -4); // 标题画面：装饰飞机飞在右上空
+  else drawPlane(ctx, game, time, 1000, 212 + Math.sin(time * 1.2) * 8, -4, 1.9); // 标题画面：装饰飞机飞在右上空，放大更醒目
   drawBanner(ctx, game, time);
   ctx.restore();
 }
@@ -54,7 +54,22 @@ function drawClouds(ctx, game, time) {
     const x = ((sx(c.x, game.plane.x) * 0.15 + time * c.v * 0.15) % (VIEW.W + 260)) - 130;
     const y = c.y * 0.7 + 30;
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    cloud(ctx, x, y, c.s);
+    cloud(ctx, x, y, c.s * 1.35);
+  }
+  // 大朵慢云：填补中层天空，不让画面中间空一大片蓝
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  for (let i = 0; i < 3; i++) {
+    const x = ((i * 470 + time * 9) % (VIEW.W + 360)) - 180;
+    cloud(ctx, x, 288 + i * 58, 2.3);
+  }
+  // 飞鸟：几只海鸥划过天空
+  ctx.strokeStyle = 'rgba(40,70,110,0.65)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) {
+    const bx = ((i * 280 + time * 14) % (VIEW.W + 240)) - 120;
+    const by = 168 + i * 34;
+    ctx.beginPath();
+    ctx.moveTo(bx - 12, by); ctx.quadraticCurveTo(bx - 4, by - 8, bx, by);
+    ctx.quadraticCurveTo(bx + 4, by - 8, bx + 12, by); ctx.stroke();
   }
   ctx.restore();
 }
@@ -187,20 +202,25 @@ function drawRings(ctx, game, time) {
     const pulse = 1 + 0.05 * Math.sin(time * 3 + r.x);
     ctx.save();
     ctx.translate(x, y); ctx.scale(pulse, pulse);
+    // 外圈金色光晕：环看着更大更亮，缩略图里一眼能认出
+    ctx.strokeStyle = 'rgba(255,210,90,0.55)'; ctx.lineWidth = 4;
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.arc(0, 0, r.r + 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
     if (r.passed) {
-      ctx.strokeStyle = '#9be15d'; ctx.lineWidth = 10;
+      ctx.strokeStyle = '#9be15d'; ctx.lineWidth = 14;
     } else {
       const g = ctx.createLinearGradient(0, -r.r, 0, r.r);
       g.addColorStop(0, '#ffe27a'); g.addColorStop(0.5, '#f5b301'); g.addColorStop(1, '#d18f00');
-      ctx.strokeStyle = g; ctx.lineWidth = 12;
-      ctx.shadowColor = 'rgba(245,179,1,0.7)'; ctx.shadowBlur = 18;
+      ctx.strokeStyle = g; ctx.lineWidth = 18;
+      ctx.shadowColor = 'rgba(245,179,1,0.7)'; ctx.shadowBlur = 28;
     }
     ctx.beginPath(); ctx.arc(0, 0, r.r, 0, Math.PI * 2); ctx.stroke();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(0, 0, r.r - 9, 0, Math.PI * 2); ctx.stroke();
     if (r.passed) {
-      ctx.fillStyle = '#2ecc71'; ctx.font = 'bold 30px system-ui, sans-serif';
+      ctx.fillStyle = '#2ecc71'; ctx.font = 'bold 36px system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('✓', 0, 2);
     }
     ctx.restore();
@@ -212,16 +232,25 @@ function drawDropHouses(ctx, game) {
     const x = sx(h.x, game.plane.x);
     if (x < -140 || x > VIEW.W + 140) continue;
     const gy = VIEW.GROUND_Y;
-    // 屋顶目标：红白靶心 + 降落伞标记
+    // 屋顶目标：红白靶心 + 降落伞标记，靶心放大、字加粗加描边
     ctx.fillStyle = '#e88a5a'; ctx.fillRect(x - h.w / 2, gy - 46, h.w, 46);
     ctx.fillStyle = '#c0392b';
-    ctx.beginPath(); ctx.moveTo(x - h.w / 2 - 6, gy - 46); ctx.lineTo(x, gy - 68); ctx.lineTo(x + h.w / 2 + 6, gy - 46); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - h.w / 2 - 6, gy - 46); ctx.lineTo(x, gy - 72); ctx.lineTo(x + h.w / 2 + 6, gy - 46); ctx.closePath(); ctx.fill();
+    // 地面金色虚线圈：没投中的屋顶在地面上也有标记，缩略图里找得到
+    if (!h.hit) {
+      ctx.strokeStyle = 'rgba(245,179,1,0.9)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.ellipse(x, gy + 12, 48, 10, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.fillStyle = h.hit ? '#2ecc71' : '#fff';
-    ctx.beginPath(); ctx.arc(x, gy - 46, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, gy - 46, 24, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = h.hit ? '#fff' : '#e74c3c';
-    ctx.beginPath(); ctx.arc(x, gy - 46, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 15px system-ui, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(h.hit ? '已送达 ✓' : '投这里 ↓', x, gy - 82);
+    ctx.beginPath(); ctx.arc(x, gy - 46, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(60,30,0,0.6)';
+    ctx.strokeText(h.hit ? '已送达 ✓' : '投这里 ↓', x, gy - 84);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(h.hit ? '已送达 ✓' : '投这里 ↓', x, gy - 84);
   }
 }
 
@@ -234,13 +263,17 @@ function drawDropGuide(ctx, game) {
   const x = sx(impactX, p.x);
   const gy = VIEW.GROUND_Y;
   ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.setLineDash([8, 8]); ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.setLineDash([10, 10]); ctx.lineWidth = 3.5;
   ctx.beginPath(); ctx.moveTo(sx(p.x, p.x), sy(p.alt) + 30); ctx.lineTo(x, gy); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.ellipse(x, gy + 8, 26, 8, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = '#e74c3c'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText('落点', x, gy - 12);
+  ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(x, gy + 8, 42, 10, 0, 0, Math.PI * 2); ctx.stroke();
+  // 落点字抬到草地上（gy-14）、油门条上方：之前 gy+30 正压在油门条上，下半截被盖住
+  ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(60,30,0,0.6)';
+  ctx.strokeText('▼ 落点', x, gy - 14);
+  ctx.fillStyle = '#e74c3c';
+  ctx.fillText('▼ 落点', x, gy - 14);
   ctx.restore();
 }
 
@@ -250,9 +283,9 @@ function drawPackages(ctx, game, time) {
     const x = sx(pk.x, game.plane.x);
     const y = sy(pk.alt);
     ctx.save(); ctx.translate(x, y); ctx.rotate(pk.rot);
-    ctx.fillStyle = '#c98a3d'; ctx.fillRect(-13, -10, 26, 20);
-    ctx.strokeStyle = '#8a5a1d'; ctx.lineWidth = 2; ctx.strokeRect(-13, -10, 26, 20);
-    ctx.beginPath(); ctx.moveTo(-13, 0); ctx.lineTo(13, 0); ctx.stroke();
+    ctx.fillStyle = '#c98a3d'; ctx.fillRect(-17, -13, 34, 26);
+    ctx.strokeStyle = '#8a5a1d'; ctx.lineWidth = 3; ctx.strokeRect(-17, -13, 34, 26);
+    ctx.beginPath(); ctx.moveTo(-17, 0); ctx.lineTo(17, 0); ctx.stroke();
     ctx.restore();
     if (pk.landed) {
       ctx.fillStyle = '#2ecc71'; ctx.font = 'bold 16px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -271,8 +304,9 @@ function drawParticles(ctx, game) {
   }
 }
 
-// 飞机：侧视小螺旋桨飞机，橘猫机头彩绘；ox/oy/oang 可指定摆拍位置与角度
-export function drawPlane(ctx, game, time, ox, oy, oang) {
+// 飞机：侧视小螺旋桨飞机，橘猫机头彩绘；ox/oy/oang 可指定摆拍位置与角度；
+// scale 只改视觉大小，不改物理（碰撞/判定都按 p.x / p.alt，与绘制尺寸无关）
+export function drawPlane(ctx, game, time, ox, oy, oang, scale) {
   const p = game.plane;
   const x = ox !== undefined ? ox : VIEW.PLANE_SCREEN_X;
   const y = oy !== undefined ? oy : sy(p.alt);
@@ -280,7 +314,7 @@ export function drawPlane(ctx, game, time, ox, oy, oang) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(ang);
-  ctx.scale(1.15, 1.15);
+  ctx.scale(scale ?? 1.55, scale ?? 1.55);
   // 机身
   const body = ctx.createLinearGradient(-46, -12, 46, 12);
   body.addColorStop(0, '#fff8ec'); body.addColorStop(0.55, '#ffd76e'); body.addColorStop(1, '#f5a623');
