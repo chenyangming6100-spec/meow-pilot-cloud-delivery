@@ -24,7 +24,7 @@ export function stageShot(name, game) {
     game.level = 1;
     game.world = buildWorld(1, 7);
     game.plane = createPlane();
-    game.plane.x = 1180; game.plane.alt = 205; game.plane.speed = 62; game.plane.throttle = 0.68;
+    game.plane.x = 1350; game.plane.alt = 205; game.plane.speed = 62; game.plane.throttle = 0.68;
     game.plane.fuel = 62; game.plane.pitch = 3;
     game.world.rings[0].passed = true;
     game.ringsPassed = 1;
@@ -38,8 +38,13 @@ export function stageShot(name, game) {
     game.state = 'playing';
     game.level = 2;
     game.world = buildWorld(2, 7);
+    // 摆拍：三栋目标屋顶往右挪（屏上 x≈560/870/1180），让“投这里 ↓”完全离开
+    // 左下两个仪表盘（x≤344）；只改摆拍站位，world.js 的正常玩法位置不动。
+    game.world.dropHouses[0].x = 2614;
+    game.world.dropHouses[1].x = 3500;
+    game.world.dropHouses[2].x = 4386;
     game.plane = createPlane();
-    game.plane.x = 2280; game.plane.alt = 150; game.plane.speed = 58; game.plane.throttle = 0.6;
+    game.plane.x = 2100; game.plane.alt = 150; game.plane.speed = 58; game.plane.throttle = 0.6;
     game.plane.fuel = 55; game.plane.pitch = 0;
     game.packagesLeft = 3;
     game.dropHits = 0;
