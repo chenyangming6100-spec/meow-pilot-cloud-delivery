@@ -42,13 +42,13 @@ export function updateHud(h, game) {
   h.warn.style.display = warns.length ? 'block' : 'none';
 }
 
-// 画布左下两个圆表：左=转速（油门%），右=高度（0–400m）
+// 画布左下两个圆表：左=转速（油门%），右=高度（0–400m），v2 放大一圈
 export function drawGauges(ctx, p) {
   const cy = 700;
-  drawDial(ctx, 110, cy, 62, '转速', p.throttle, '%', Math.round(p.throttle * 100));
-  drawDial(ctx, 260, cy, 62, '高度', Math.min(1, p.alt / 400), 'm', Math.round(p.alt));
+  drawDial(ctx, 112, cy, 72, '转速', p.throttle, '%', Math.round(p.throttle * 100));
+  drawDial(ctx, 272, cy, 72, '高度', Math.min(1, p.alt / 400), 'm', Math.round(p.alt));
   // 油门条（底部中央，可鼠标拖）
-  const rect = { x: 480, y: 742, w: 320, h: 26 };
+  const rect = { x: 450, y: 740, w: 350, h: 30 };
   window.__throttleRect = rect;
   ctx.save();
   ctx.fillStyle = 'rgba(20,30,50,0.55)';
@@ -59,10 +59,10 @@ export function drawGauges(ctx, p) {
   grad.addColorStop(0, '#27ae60'); grad.addColorStop(0.6, '#f39c12'); grad.addColorStop(1, '#e74c3c');
   ctx.fillStyle = grad;
   roundRect(ctx, rect.x, rect.y, rect.w * p.throttle, rect.h, 8); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 15px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText('油门 ↑↓', rect.x - 78, rect.y + rect.h / 2);
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 17px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('油门 ↑↓', rect.x - 82, rect.y + rect.h / 2);
   ctx.textAlign = 'right';
-  ctx.fillText(`${Math.round(p.throttle * 100)}%`, rect.x + rect.w + 52, rect.y + rect.h / 2);
+  ctx.fillText(`${Math.round(p.throttle * 100)}%`, rect.x + rect.w + 56, rect.y + rect.h / 2);
   ctx.restore();
 }
 
@@ -83,12 +83,15 @@ function drawDial(ctx, cx, cy, r, label, frac, unit, value) {
   ctx.strokeStyle = '#ff5a3c'; ctx.lineWidth = 4; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * (r - 20), cy + Math.sin(a) * (r - 20)); ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 22px system-ui, sans-serif';
+  ctx.font = 'bold 26px system-ui, sans-serif';
   ctx.fillText(String(value), cx, cy + 6);
-  ctx.font = '13px system-ui, sans-serif'; ctx.fillStyle = '#ffd76e';
-  ctx.fillText(label, cx, cy - r - 12);
-  ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = '11px system-ui, sans-serif';
-  ctx.fillText(unit, cx, cy + r + 13);
+  // 仪表名加深色底衬：金环等亮色图形经过时字依然读得清
+  ctx.fillStyle = 'rgba(15,25,45,0.85)';
+  roundRect(ctx, cx - 36, cy - r - 25, 72, 24, 8); ctx.fill();
+  ctx.font = 'bold 15px system-ui, sans-serif'; ctx.fillStyle = '#ffd76e';
+  ctx.fillText(label, cx, cy - r - 13);
+  ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = '12px system-ui, sans-serif';
+  ctx.fillText(unit, cx, cy + r + 14);
   ctx.restore();
 }
 
